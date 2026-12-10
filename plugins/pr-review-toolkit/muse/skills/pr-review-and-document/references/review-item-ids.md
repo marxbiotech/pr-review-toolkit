@@ -23,7 +23,7 @@ Each item in the comment has an ID: its section's letter plus a number.
 Run these steps, in order, on the content you are about to write. They also apply to status-only updates and empty refreshes, and they run again on the re-read content after a CAS conflict (`cache-write-comment.sh` exit `4`). These steps are the only changes to existing item text that those writes may make.
 
 1. **Add letters to old numbers.** Older comments number items without a letter. In each of the three sections, put the section's letter in front of the number the item already shows: `16.` → `I16`, `1–5.` → `C1–C5`, table row `| 23 |` → `S23`. Keep the number even if the section does not start at 1: the comment and people already cite it. Rename a `#` column header to `ID`. Leave items that already have a letter alone.
-2. **Fix old references.** Rewrite a reference that names its section: `Important #20` → `I20`, `Critical 6` → `C6`. Leave any other `#<number>` unchanged: it may be a real issue or PR, or an item in another PR's review.
+2. **Fix old references.** Rewrite a reference to an item in this comment that names its section: `Important #20` → `I20`, `Critical 6` → `C6`, `Important 7、8` → `I7、I8`. Leave everything else unchanged, including any other `#<number>`: it may be a real issue or PR, an item in another PR's review, or a number from an agent's own report.
 3. **Number new items.** Give each new item the highest number already used in its section plus one (count ranges and table rows), and append it at the end of that section. An old item that shows no number gets a number the same way but stays where it is.
 
 ## Reading the comment
