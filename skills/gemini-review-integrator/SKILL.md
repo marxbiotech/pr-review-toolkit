@@ -94,7 +94,7 @@ code here
 ```
 
 Key formatting rules:
-- Replace `<ID>` with the next unused ID in the target category (`C` Critical, `I` Important, `S` Suggestions): if the Important section already holds `I1` and `I2`, the new item is `I3`. Never number items `#N` or bare `N.`: GitHub autolinks `#<number>` to that issue or PR in the repository. Keep `#` for real issue and PR references.
+- `<ID>` is the item's review ID (`C`, `I`, or `S` plus a number), assigned in Step 6. Never refer to an item as `#N`.
 - Prefix title with `[Gemini]` to identify source
 - Use `⚠️` status indicator (pending review)
 - Include `**Source:** Gemini Code Assist` line
@@ -146,8 +146,7 @@ Key formatting rules:
    - Preserve `review_sources.codex`, `review_sources.claude`, `review_sources.grok`, `review_sources.agy`, `[Codex]` issues, `[Grok]` issues, `[AGY]` issues, and untagged Claude issues
    - Increment issue counts in `issues` object
    - Update `updated_at` timestamp
-4. Append new Gemini issues at the end of the appropriate sections (Critical, Important, Suggestions), each with the next unused ID in that category
-5. Never renumber existing items: the Action Plan and later discussion refer to them by ID. If the comment still numbers items with bare `1.`, `2.`, convert every item to its `C`/`I`/`S` ID in this write, keeping each section's order, and update references to them in the comment (see the Review Item IDs rules in the pr-review-and-document skill)
+4. Follow `${CLAUDE_PLUGIN_ROOT}/skills/pr-review-and-document/references/review-item-ids.md`: convert old numbers first, then append each new Gemini issue at the end of its section (Critical, Important, Suggestions) with the next ID
 
 Pipe updated content to `cache-write-comment.sh` via `--stdin`:
 
@@ -162,7 +161,7 @@ fi
 ```
 
 This updates local cache and syncs to GitHub in one step, without temp files.
-If the script exits `4`, another tool updated the cache; re-read the latest comment, merge only the new Gemini integrations, and retry once.
+If the script exits `4`, another tool updated the cache; re-read the latest comment, merge only the new Gemini integrations, re-run the review-item-ids steps on it (new items get new IDs), and retry once.
 
 ### Step 7: Report Integration Results
 
@@ -294,7 +293,7 @@ Before completing integration:
 - [ ] New comments categorized correctly
 - [ ] Metadata updated with integrated IDs
 - [ ] Issue counts updated accurately
-- [ ] New items use the next unused `C`/`I`/`S` ID; existing IDs unchanged; no review item referenced as `#N`
+- [ ] Review item IDs follow `review-item-ids.md`; no item referenced as `#N`
 - [ ] Comment posted successfully
 
 ## Error Handling

@@ -145,7 +145,7 @@ Before running the workflow, verify helper scripts are executable and `scripts/l
    - `### 🎯 Action Plan`
 
    Below the `## 🤖 PR Review` heading, render a `**Reviewer Sources:**` line in fixed order `Claude, Gemini, Codex, Grok, AGY`. Include a source only if it has participated: `Claude` when `review_sources.claude.last_reviewed_at != null`, `Gemini` when `review_sources.gemini.last_integrated_at != null` or `review_sources.gemini.consumed_comment_ids` is non-empty, `Codex` when `review_sources.codex.last_reviewed_at != null`, `Grok` when `review_sources.grok.last_reviewed_at != null`, `AGY` when `review_sources.agy.last_reviewed_at != null`. (Step 8 sets `review_sources.codex.last_reviewed_at`, so after this skill finishes the line will always include `Codex`.)
-6. Append only new Codex findings. Preserve existing `[Gemini]`, `[Codex]`, `[Grok]`, `[AGY]`, and untagged Claude issues. Treat untagged issues as Claude issues.
+6. Append only new Codex findings. Number them as the Review Item IDs section below describes. Preserve existing `[Gemini]`, `[Codex]`, `[Grok]`, `[AGY]`, and untagged Claude issues. Treat untagged issues as Claude issues.
 7. Upgrade metadata to schema `1.1`. In append mode pipe the existing comment; in bootstrap mode pipe a minimal seed so the upgrade script can produce a complete 1.1 envelope:
 
    ```bash
@@ -233,7 +233,7 @@ Before running the workflow, verify helper scripts are executable and `scripts/l
 
     - `2`: local error; abort.
     - `3`: remote is newer. Re-fetch the canonical comment with `${PR_REVIEW_TOOLKIT_ROOT}/scripts/cache-sync.sh "$PR_NUMBER"` (it already does a force-refresh internally), then redo Steps 2-11 against the fresh content.
-    - `4`: CAS hash mismatch. Re-run Step 2 (`cache-read-comment.sh`) to refresh `$EXISTING_CONTENT`, re-run Step 3 to recapture and re-validate `EXPECTED_CONTENT_HASH`, re-merge new Codex findings into the newer content, and retry once. If the retry also exits `4`, stop and report `CAS conflict: another writer holds the lock` with the current content hash.
+    - `4`: CAS hash mismatch. Re-run Step 2 (`cache-read-comment.sh`) to refresh `$EXISTING_CONTENT`, re-run Step 3 to recapture and re-validate `EXPECTED_CONTENT_HASH`, re-merge new Codex findings into the newer content, re-run the review-item-ids steps on it (new items get new IDs), and retry once. If the retry also exits `4`, stop and report `CAS conflict: another writer holds the lock` with the current content hash.
 
 ## Bootstrap Mode
 
@@ -263,22 +263,7 @@ Actionable findings must live in the canonical severity sections and be counted 
 
 ## Review Item IDs
 
-Replace `<ID>` in the format above with the item's ID.
-
-Every review item carries a category-prefixed ID. Numbering starts at 1 in each category:
-
-| Category | IDs |
-|----------|-----|
-| 🔴 Critical | `C1`, `C2`, … |
-| 🟡 Important | `I1`, `I2`, … |
-| 💡 Suggestions | `S1`, `S2`, … |
-
-- Put the ID at the start of the item title (`<summary><b>C1. ✅ Title</b></summary>`) and, when Suggestions are listed in a table, in its `ID` column (`| S1 | … |`).
-- Refer to review items by ID everywhere in the comment: Action Plan, Resolution notes, deferral reasons, Knowledge Extracted, and references from one item to another (`see I1`).
-- Never write `#1`, `#2`, or `#N` for a review item, and never number items with bare `1.`, `2.`. GitHub autolinks `#<number>` to the issue or PR with that number in the same repository: the link goes to the wrong place and leaves a cross-reference on that issue or PR. Keep `#` for real issue and PR references, such as `deferred to #960`.
-- IDs are stable once posted. Append a new item at the end of its category with the next unused number; never renumber existing items, because the Action Plan and later discussion point at them.
-- When writing to a comment that still numbers items with bare `1.`, `2.`, convert every item to its prefixed ID in the same write, keeping each section's order (the third Important item becomes `I3`), and update references to them in the comment.
-- IDs live only in the PR comment and the conversation. Do not put them in code comments; they mean nothing once the PR is merged.
+Replace `<ID>` above with the item's review ID (`C1`, `I2`, `S3`), not its Finding ID, and never refer to an item as `#N`. Before every write, follow `${PR_REVIEW_TOOLKIT_ROOT}/codex/skills/pr-review-and-document/references/review-item-ids.md`: it converts older comments that number items without a letter, and numbers new items.
 
 ## Output Contract
 

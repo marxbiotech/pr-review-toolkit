@@ -37,7 +37,7 @@ Most scripts require an authenticated GitHub CLI (`gh`) and should be run from t
 
 ## Coding Style & Naming Conventions
 
-Use Bash for scripts and Markdown for skills and docs. Shell scripts should start with `#!/bin/bash`, prefer `set -euo pipefail` for executable workflows, quote variable expansions, and keep portable macOS/Linux behavior where possible. Use two-space indentation in shell functions and JSON. Name scripts with lowercase kebab-case, such as `cache-read-comment.sh`; name skills with lowercase kebab-case directories.
+Use Bash for scripts and Markdown for skills and docs. Shell scripts should start with `#!/bin/bash`, prefer `set -euo pipefail` for executable workflows, quote variable expansions, and keep portable macOS/Linux behavior where possible. Use two-space indentation in shell functions and JSON. Name scripts with lowercase kebab-case, such as `cache-read-comment.sh`; name skills with lowercase kebab-case directories. Review comment items are numbered `C1`/`I1`/`S1` as `skills/pr-review-and-document/references/review-item-ids.md` defines; each skill tree ships an identical copy of that file (CI checks this), so edit all four copies together.
 
 ## Testing Guidelines
 

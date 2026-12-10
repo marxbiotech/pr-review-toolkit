@@ -69,7 +69,7 @@ REVIEW_CONTENT=$(${CLAUDE_PLUGIN_ROOT}/scripts/cache-read-comment.sh "$PR_NUMBER
 - `[AGY]` = Antigravity (`agy`) review pass 產生的 issue
 - 無來源 prefix 的 issue 視為 Claude issue（相容既有 comment）
 
-**項目編號：** 每個項目以類別編號識別：Critical `C1`…、Important `I1`…、Suggestions `S1`…（規則見步驟 4）。舊 comment 若仍是純數字編號，依所在章節換算（Important 的第 3 項即 `I3`），與使用者討論時就用換算後的編號。
+**項目編號：** 讀取 comment 時就照 `${CLAUDE_PLUGIN_ROOT}/skills/pr-review-and-document/references/review-item-ids.md` 換算編號（例如舊的 Important `16.` 即 `I16`），討論與寫回都用同一組 ID。Action Plan 中開頭是 ID 的行就是該項目，不重複處理；沒有 ID 的行以文字呈現，不自創編號。
 
 ### 步驟 3：逐一處理每個項目（最重要！）
 
@@ -80,7 +80,7 @@ REVIEW_CONTENT=$(${CLAUDE_PLUGIN_ROOT}/scripts/cache-read-comment.sh "$PR_NUMBER
 #### 3.1 清楚呈現問題
 
 用繁體中文向使用者說明：
-- 以項目編號開頭（例如「**I2**（2/5）：Missing Error Boundary」），不要寫成 `#2`
+- 以項目編號開頭（例如「**I2（2/5）：Missing Error Boundary**」，2/5 是本次處理進度），不要寫成 `#2`
 - 引用 review 中的問題描述
 - 顯示 file:line 參考位置
 - 解釋問題及其影響
@@ -204,10 +204,7 @@ REVIEW_CONTENT=$(${CLAUDE_PLUGIN_ROOT}/scripts/cache-read-comment.sh "$PR_NUMBER
 
 1. 準備更新後的內容：
    - 更新各項目的狀態指標
-   - **Review 項目編號**：Critical 用 `C1`、`C2`…，Important 用 `I1`、`I2`…，Suggestions 用 `S1`、`S2`…，各類別從 1 起算，寫在項目標題開頭（`<summary><b>I2. ✅ 標題</b></summary>`）與 Suggestions 表格的 `ID` 欄。
-     - 保留既有編號，不要重新編號：Action Plan 與之前的討論都用編號指向項目。
-     - comment 內任何地方（狀態、Resolution、延後原因、Action Plan、Knowledge Extracted）引用 review 項目都用這組編號。**不要寫 `#1`、`#2`**：GitHub 會把 `#數字` 自動連到同 repo 的 issue／PR，既連錯地方，也會在被連到的 issue／PR 留下 cross-reference。`#` 只留給真正的 issue／PR，例如「延後至 #960」。
-     - 若既有 comment 仍以純數字（`1.`、`2.`）編號，這次寫回時依所在章節一併轉成 C／I／S 編號，順序不變（Important 的第 3 項變成 `I3`），comment 內對它們的引用也一起改。
+   - 寫回前照 `${CLAUDE_PLUGIN_ROOT}/skills/pr-review-and-document/references/review-item-ids.md` 處理項目編號；除了狀態與修復說明，這是唯一可以改動既有項目文字的地方。comment 內引用項目一律用 ID，**不要寫 `#1`、`#2`**（GitHub 會把 `#數字` 連到同 repo 的 issue/PR，並在那裡留下 cross-reference）
    - 更新 Summary 表格的計數
    - 更新 metadata 中的 `updated_at` 和 issues 計數
    - 寫入前用 shared helper 正規化 metadata：
@@ -253,7 +250,7 @@ Exit codes：
 - `0` = 成功（本地快取 + GitHub 都已更新）
 - `1` = GitHub 同步失敗（本地快取是最新的，可用 `/push-review-cache` 重試）
 - `2` = 本地錯誤（如找不到 PR、內容為空）
-- `4` = cache hash mismatch，代表其他 tool 已更新 comment；重新讀取最新 comment，合併 resolver 狀態更新後重試一次
+- `4` = cache hash mismatch，代表其他 tool 已更新 comment；重新讀取最新 comment，合併 resolver 狀態更新並重新套用項目編號步驟後重試一次
 
 3. 若同步失敗，通知使用者：
    - 本地快取已安全保存（`.pr-review-cache/pr-${PR_NUMBER}.json`）

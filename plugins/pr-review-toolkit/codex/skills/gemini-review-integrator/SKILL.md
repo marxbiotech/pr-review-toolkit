@@ -147,11 +147,11 @@ Before running the workflow, verify these helper scripts are executable and `scr
    ````
 
    Preserve Gemini's suggestion block when present. Keep content concise enough that the final PR comment stays below GitHub limits.
-8. Append new Gemini issues at the end of the canonical severity sections:
+8. Follow `${PR_REVIEW_TOOLKIT_ROOT}/codex/skills/pr-review-and-document/references/review-item-ids.md`: convert old numbers first, then append each new Gemini issue at the end of its canonical severity section with the next ID (replacing `<ID>` above):
    - `### 🔴 Critical Issues`
    - `### 🟡 Important Issues`
    - `### 💡 Suggestions`
-9. Number each new Gemini item with the next unused ID in its target category (`C` Critical, `I` Important, `S` Suggestions), replacing `<ID>` above, and append it at the end of that section. Never renumber existing items: the Action Plan and later discussion refer to them by ID. If the comment still numbers items with bare `1.`, `2.`, convert every item to its prefixed ID in this write, keeping each section's order (the third Important item becomes `I3`), and update references to them in the comment. Never write `#N` for a review item: GitHub autolinks `#<number>` to that issue or PR in the repository and leaves a cross-reference there. Keep `#` for real issue and PR references. Update summary counts. Preserve existing issue statuses.
+9. Update summary counts. Preserve existing issue statuses.
 10. Upgrade metadata to schema `1.1`:
 
     ```bash
@@ -208,7 +208,7 @@ Before running the workflow, verify these helper scripts are executable and `scr
 
     - `2`: local error; abort.
     - `3`: remote is newer; re-fetch with `${PR_REVIEW_TOOLKIT_ROOT}/scripts/cache-sync.sh "$PR_NUMBER"` (it does a force-refresh internally), then redo Steps 2-13 against the fresh content.
-    - `4`: CAS hash mismatch. Re-run Step 2 (`cache-read-comment.sh`) to refresh `$EXISTING_CONTENT`, re-run Step 3 to recapture and re-validate `EXPECTED_CONTENT_HASH`, re-merge only the new Gemini integrations into the newer content, and retry once. If the retry also exits `4`, report `CAS conflict: another writer holds the lock` with the current content hash and stop.
+    - `4`: CAS hash mismatch. Re-run Step 2 (`cache-read-comment.sh`) to refresh `$EXISTING_CONTENT`, re-run Step 3 to recapture and re-validate `EXPECTED_CONTENT_HASH`, re-merge only the new Gemini integrations into the newer content, re-run the review-item-ids steps on it (new items get new IDs), and retry once. If the retry also exits `4`, report `CAS conflict: another writer holds the lock` with the current content hash and stop.
 
 ## Gemini Comment Handling
 

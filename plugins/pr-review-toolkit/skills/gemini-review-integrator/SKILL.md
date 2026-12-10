@@ -114,7 +114,7 @@ code here
 </details>
 ```
 
-Number each new Gemini item with the next unused ID in its target category (`C` Critical, `I` Important, `S` Suggestions), replacing `<ID>` above, and append it at the end of that section. Never renumber existing items: the Action Plan and later discussion refer to them by ID. If the comment still numbers items with bare `1.`, `2.`, convert every item to its prefixed ID in this write, keeping each section's order (the third Important item becomes `I3`), and update references to them in the comment. Never write `#N` for a review item: GitHub autolinks `#<number>` to that issue or PR in the repository and leaves a cross-reference there. Keep `#` for real issue and PR references.
+`<ID>` is the item's review ID, assigned in Step 6 after the comment is read. Never refer to an item as `#N`.
 
 ### Step 6: Update PR Review Comment
 
@@ -141,7 +141,8 @@ Number each new Gemini item with the next unused ID in its target category (`C` 
    ')
    ```
 4. Preserve `review_sources.claude`, `review_sources.codex`, `review_sources.grok`, `review_sources.agy`, `[Codex]` issues, `[Grok]` issues, `[AGY]` issues, and untagged Claude issues. Update `Reviewer Sources:` in fixed order `Claude, Gemini, Codex, Grok, AGY` to include `Gemini`.
-5. Replace the metadata block and write through `cache-write-comment.sh`:
+5. Follow `${PR_REVIEW_TOOLKIT_ROOT}/skills/pr-review-and-document/references/review-item-ids.md` on `$EXISTING_CONTENT`: convert old numbers first, then append each Step 5 item at the end of its section (Step 4 category) with the next ID, and update the summary counts. If the write below exits `4`, re-read the comment, re-run this step on it (new items get new IDs), and retry once.
+6. Replace the metadata block and write through `cache-write-comment.sh`:
    ```bash
    METADATA_FILE=$(mktemp)
    trap 'rm -f "$METADATA_FILE"' EXIT

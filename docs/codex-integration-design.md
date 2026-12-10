@@ -312,10 +312,9 @@ Claude 既有 issue 沒有 `[Claude]` prefix；新版 resolver 應明確約定�
 **Canonical taxonomy invariant.** All actionable Codex findings — those that
 require action before merge — MUST be inserted into the existing canonical
 sections (`### 🔴 Critical Issues`, `### 🟡 Important Issues`, `### 💡 Suggestions`),
-appended at the end of the section with the next unused category ID (`C<n>`,
-`I<n>`, `S<n>`; existing IDs are never renumbered, and review items are never
-referenced as `#<n>`, which GitHub autolinks to an issue or PR), and the
-corresponding `issues.{cat}.total` counter in metadata MUST be incremented.
+numbered and appended as `skills/pr-review-and-document/references/review-item-ids.md`
+describes (`C<n>`, `I<n>`, `S<n>`; never renumbered, never referenced as `#<n>`),
+and the corresponding `issues.{cat}.total` counter in metadata MUST be incremented.
 Parallel sections (e.g. `### 🟠 Codex Follow-up Notes`) are reserved for non-canonical content: validation confirmations,
 environmental observations, and audit trails that do not change merge status.
 

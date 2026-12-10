@@ -88,7 +88,7 @@ Structure the review as a PR comment with hidden metadata and collapsible sectio
 - Preserve `review_sources.gemini`, `review_sources.codex`, `review_sources.grok`, `review_sources.agy`, `[Gemini]` issues, `[Codex]` issues, `[Grok]` issues, and `[AGY]` issues
 - Preserve existing issue statuses (`✅`, `⏭️`, `⚠️`, `🔴`) unless the new Claude review proves they changed
 - Treat untagged issues as Claude issues
-- Increment PR-global `review_round` only when this review adds new findings; empty refreshes only update `review_sources.claude.last_reviewed_*`
+- Increment PR-global `review_round` only when this review adds new findings; empty refreshes only update `review_sources.claude.last_reviewed_*` (and apply the [Review Item IDs](#review-item-ids) steps)
 
 #### Metadata Block Format
 
@@ -236,10 +236,10 @@ The metadata block uses HTML comment syntax with a specific marker for identific
 
 **Before Merge:**
 - [ ] C1: Action item
-- [x] I1, I2: Completed item
+- [x] I1: Completed item
 
 **After Merge (Backlog):**
-- [ ] S3: Future improvement
+- [ ] S1: Future improvement
 
 ---
 
@@ -248,20 +248,7 @@ The metadata block uses HTML comment syntax with a specific marker for identific
 
 #### Review Item IDs
 
-Every review item carries a category-prefixed ID. Numbering starts at 1 in each category:
-
-| Category | IDs |
-|----------|-----|
-| 🔴 Critical | `C1`, `C2`, … |
-| 🟡 Important | `I1`, `I2`, … |
-| 💡 Suggestions | `S1`, `S2`, … |
-
-- Put the ID at the start of the item title (`<summary><b>C1. ✅ Title</b></summary>`) and, when Suggestions are listed in a table, in its `ID` column (`| S1 | … |`).
-- Refer to review items by ID everywhere in the comment: Action Plan, Resolution notes, deferral reasons, Knowledge Extracted, and references from one item to another (`see I1`).
-- Never write `#1`, `#2`, or `#N` for a review item, and never number items with bare `1.`, `2.`. GitHub autolinks `#<number>` to the issue or PR with that number in the same repository: the link goes to the wrong place and leaves a cross-reference on that issue or PR. Keep `#` for real issue and PR references, such as `deferred to #960`.
-- IDs are stable once posted. Append a new item at the end of its category with the next unused number; never renumber existing items, because the Action Plan and later discussion point at them.
-- When writing to a comment that still numbers items with bare `1.`, `2.`, convert every item to its prefixed ID in the same write, keeping each section's order (the third Important item becomes `I3`), and update references to them in the comment.
-- IDs live only in the PR comment and the conversation. Do not put them in code comments; they mean nothing once the PR is merged.
+Number items as the template shows (`C1`, `I1`, `S1`) and never refer to an item as `#N`. Before every write, follow `${CLAUDE_PLUGIN_ROOT}/skills/pr-review-and-document/references/review-item-ids.md`: it converts older comments that number items without a letter, and numbers new items.
 
 ### Step 5: Write Review Comment (Cache-Aware)
 
@@ -279,7 +266,7 @@ The script will:
 - Update local cache (`.pr-review-cache/pr-{N}.json`)
 - Sync to GitHub via `upsert-review-comment.sh --stdin`（stdin pipe，不使用 temp file）
 - Return the comment URL
-- Exit `4` if another tool updated the cache after this skill read it; re-read, merge your changes into the newer comment, and retry once
+- Exit `4` if another tool updated the cache after this skill read it; re-read, merge your changes into the newer comment, re-run the [Review Item IDs](#review-item-ids) steps on it, and retry once
 
 ### Step 6: Verify
 
@@ -302,9 +289,9 @@ When updating an existing review:
 
 1. Update `review_round` and timestamps based on whether this round adds new findings:
    - **New findings present:** increment `review_round`, update `updated_at`, update issue counts and statuses.
-   - **Empty refresh (no new findings):** keep `review_round` unchanged; update only `review_sources.claude.last_reviewed_head` and `review_sources.claude.last_reviewed_at`. Do not modify existing issue statuses or counts.
+   - **Empty refresh (no new findings):** keep `review_round` unchanged; update only `review_sources.claude.last_reviewed_head` and `review_sources.claude.last_reviewed_at`, plus the [Review Item IDs](#review-item-ids) steps. Do not modify existing issue statuses or counts.
 2. Preserve `review_sources` metadata and existing non-Claude issue sections.
-3. Keep existing item IDs; give new findings the next unused ID in their category (see [Review Item IDs](#review-item-ids)).
+3. Keep existing item IDs; number new findings as [Review Item IDs](#review-item-ids) describes.
 4. Keep the same comment (GitHub tracks edit history).
 
 Previous review content is preserved in GitHub's "edited" dropdown, providing full audit trail.
