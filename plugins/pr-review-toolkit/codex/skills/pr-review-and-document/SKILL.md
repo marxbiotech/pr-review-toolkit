@@ -245,7 +245,7 @@ Use this details format for Codex findings:
 
 ```markdown
 <details>
-<summary><b>N. ⚠️ [Codex] Issue title</b></summary>
+<summary><b><ID>. ⚠️ [Codex] Issue title</b></summary>
 
 **Source:** Codex
 **Agents:** code-reviewer, pr-test-analyzer
@@ -260,6 +260,25 @@ Use this details format for Codex findings:
 ```
 
 Actionable findings must live in the canonical severity sections and be counted in the summary table. Use a `### 🟠 Codex Follow-up Notes` section only for non-canonical notes such as a failed subagent, validation observations, or duplicate-risk notes.
+
+## Review Item IDs
+
+Replace `<ID>` in the format above with the item's ID.
+
+Every review item carries a category-prefixed ID. Numbering starts at 1 in each category:
+
+| Category | IDs |
+|----------|-----|
+| 🔴 Critical | `C1`, `C2`, … |
+| 🟡 Important | `I1`, `I2`, … |
+| 💡 Suggestions | `S1`, `S2`, … |
+
+- Put the ID at the start of the item title (`<summary><b>C1. ✅ Title</b></summary>`) and, when Suggestions are listed in a table, in its `ID` column (`| S1 | … |`).
+- Refer to review items by ID everywhere in the comment: Action Plan, Resolution notes, deferral reasons, Knowledge Extracted, and references from one item to another (`see I1`).
+- Never write `#1`, `#2`, or `#N` for a review item, and never number items with bare `1.`, `2.`. GitHub autolinks `#<number>` to the issue or PR with that number in the same repository: the link goes to the wrong place and leaves a cross-reference on that issue or PR. Keep `#` for real issue and PR references, such as `deferred to #960`.
+- IDs are stable once posted. Append a new item at the end of its category with the next unused number; never renumber existing items, because the Action Plan and later discussion point at them.
+- When writing to a comment that still numbers items with bare `1.`, `2.`, convert every item to its prefixed ID in the same write, keeping each section's order (the third Important item becomes `I3`), and update references to them in the comment.
+- IDs live only in the PR comment and the conversation. Do not put them in code comments; they mean nothing once the PR is merged.
 
 ## Output Contract
 

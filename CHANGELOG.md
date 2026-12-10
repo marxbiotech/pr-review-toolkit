@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Review items in the canonical PR comment are numbered by category: Critical `C1`, `C2`…; Important `I1`, `I2`…; Suggestions `S1`, `S2`…. Previously items were numbered with bare `1.`, `2.` and the Suggestions table had a `#` column, which invited references such as `#2`; GitHub autolinks `#<number>` to the issue or PR with that number, linking the wrong place and leaving a cross-reference on it. `pr-review-and-document`, `gemini-review-integrator`, and `pr-review-resolver` now use these IDs in every skill tree (Claude, Grok/Antigravity, Codex, Muse), keep `#` for real issue and PR references, append new items with the next unused ID instead of renumbering, and convert a comment that still uses bare numbers the next time they write to it.
+
 ## [6.0.0] - 2026-11-23
 
 Muse is now a first-class review producer alongside Claude, Codex, Grok, and Antigravity. This major release ships Muse marketplace packaging, Muse skills, and additive `review_sources.muse` metadata so Claude/Codex/Grok/Antigravity/Muse can share the same canonical PR comment.

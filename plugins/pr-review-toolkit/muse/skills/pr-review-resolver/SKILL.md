@@ -94,7 +94,7 @@ Before beginning the interactive loop, read `references/interaction-example.md`.
 4. Parse unresolved items from the review content.
 5. For each unresolved issue, one at a time:
    - Present the issue in Traditional Chinese.
-   - Show source (`Claude`, `Gemini`, `Codex`, `Grok`, `AGY`, or `Muse`), title, file references, problem, and fix suggestion.
+   - Show the item ID (`C1`, `I2`, `S3`; for an older comment with bare numbers, derive it from the section, so the third Important item is `I3`), source (`Claude`, `Gemini`, `Codex`, `Grok`, `AGY`, or `Muse`), title, file references, problem, and fix suggestion. Never call an item `#N`.
    - Read the referenced source files and verify whether the issue still exists.
    - Explain available options in Traditional Chinese.
    - Ask the user with the structured question tool when available (otherwise present numbered options and wait) to choose: Fix, Deferred, N/A, or Skip for now.
@@ -257,7 +257,7 @@ Source rules:
 For each issue, use this shape in Traditional Chinese:
 
 ```text
-問題 X/Y：<title>
+<ID>（X/Y）：<title>
 
 來源：Muse / Codex / Gemini / Claude / Grok / AGY
 位置：path/to/file.ts:42
@@ -290,6 +290,9 @@ The resolver remains responsible for the user-facing discussion, conflict coordi
 - Keep existing `review_round` unchanged.
 - Update summary counters so totals/fixed/remaining match canonical sections.
 - Add a concise resolver note only when it clarifies a user decision or validation result.
+- Keep every item's ID (`C1`… Critical, `I1`… Important, `S1`… Suggestions); never renumber. Refer to review items by ID everywhere in the comment: status, Resolution notes, deferral reasons, Action Plan.
+- Never write `#1`, `#2`, or `#N` for a review item: GitHub autolinks `#<number>` to the issue or PR with that number in the repository and leaves a cross-reference there. Keep `#` for real issue and PR references, such as `deferred to #960`.
+- If the comment still numbers items with bare `1.`, `2.`, convert every item to its prefixed ID in this write, keeping each section's order (the third Important item becomes `I3`), and update references to them in the comment.
 
 ## Output Contract
 

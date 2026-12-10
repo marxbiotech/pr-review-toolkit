@@ -130,7 +130,7 @@ Before running the workflow, verify these helper scripts are executable and `scr
 
    ````markdown
    <details>
-   <summary><b>N. ⚠️ [Gemini] Issue title</b></summary>
+   <summary><b><ID>. ⚠️ [Gemini] Issue title</b></summary>
 
    **Source:** Gemini Code Assist
    **File:** `path/to/file.ts:42`
@@ -147,11 +147,11 @@ Before running the workflow, verify these helper scripts are executable and `scr
    ````
 
    Preserve Gemini's suggestion block when present. Keep content concise enough that the final PR comment stays below GitHub limits.
-8. Insert new Gemini issues into the canonical severity sections:
+8. Append new Gemini issues at the end of the canonical severity sections:
    - `### 🔴 Critical Issues`
    - `### 🟡 Important Issues`
    - `### 💡 Suggestions`
-9. Renumber affected issue sections and update summary counts. Preserve existing issue statuses.
+9. Number each new Gemini item with the next unused ID in its target category (`C` Critical, `I` Important, `S` Suggestions), replacing `<ID>` above, and append it at the end of that section. Never renumber existing items: the Action Plan and later discussion refer to them by ID. If the comment still numbers items with bare `1.`, `2.`, convert every item to its prefixed ID in this write, keeping each section's order (the third Important item becomes `I3`), and update references to them in the comment. Never write `#N` for a review item: GitHub autolinks `#<number>` to that issue or PR in the repository and leaves a cross-reference there. Keep `#` for real issue and PR references. Update summary counts. Preserve existing issue statuses.
 10. Upgrade metadata to schema `1.1`:
 
     ```bash

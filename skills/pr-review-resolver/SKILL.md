@@ -69,6 +69,8 @@ REVIEW_CONTENT=$(${CLAUDE_PLUGIN_ROOT}/scripts/cache-read-comment.sh "$PR_NUMBER
 - `[AGY]` = Antigravity (`agy`) review pass 產生的 issue
 - 無來源 prefix 的 issue 視為 Claude issue（相容既有 comment）
 
+**項目編號：** 每個項目以類別編號識別：Critical `C1`…、Important `I1`…、Suggestions `S1`…（規則見步驟 4）。舊 comment 若仍是純數字編號，依所在章節換算（Important 的第 3 項即 `I3`），與使用者討論時就用換算後的編號。
+
 ### 步驟 3：逐一處理每個項目（最重要！）
 
 **關鍵要求：一次討論一個項目，但修復以背景子任務並行執行，不阻塞討論流程。**
@@ -78,6 +80,7 @@ REVIEW_CONTENT=$(${CLAUDE_PLUGIN_ROOT}/scripts/cache-read-comment.sh "$PR_NUMBER
 #### 3.1 清楚呈現問題
 
 用繁體中文向使用者說明：
+- 以項目編號開頭（例如「**I2**（2/5）：Missing Error Boundary」），不要寫成 `#2`
 - 引用 review 中的問題描述
 - 顯示 file:line 參考位置
 - 解釋問題及其影響
@@ -179,11 +182,11 @@ REVIEW_CONTENT=$(${CLAUDE_PLUGIN_ROOT}/scripts/cache-read-comment.sh "$PR_NUMBER
 
 4. **呈現最終結果表格：**
    ```
-   | # | 問題 | 決策 | 狀態 |
-   |---|------|------|------|
-   | 1 | Silent Cart Failure | 修復 | ✅ Fixed |
-   | 2 | Missing Error Boundary | 延後 | ⏭️ Deferred |
-   | 3 | Unused Import | N/A | ⏭️ N/A |
+   | ID | 問題 | 決策 | 狀態 |
+   |----|------|------|------|
+   | I1 | Silent Cart Failure | 修復 | ✅ Fixed |
+   | I2 | Missing Error Boundary | 延後 | ⏭️ Deferred |
+   | S1 | Unused Import | N/A | ⏭️ N/A |
    ```
 
 ### 步驟 4：更新 Review Comment
@@ -201,6 +204,10 @@ REVIEW_CONTENT=$(${CLAUDE_PLUGIN_ROOT}/scripts/cache-read-comment.sh "$PR_NUMBER
 
 1. 準備更新後的內容：
    - 更新各項目的狀態指標
+   - **Review 項目編號**：Critical 用 `C1`、`C2`…，Important 用 `I1`、`I2`…，Suggestions 用 `S1`、`S2`…，各類別從 1 起算，寫在項目標題開頭（`<summary><b>I2. ✅ 標題</b></summary>`）與 Suggestions 表格的 `ID` 欄。
+     - 保留既有編號，不要重新編號：Action Plan 與之前的討論都用編號指向項目。
+     - comment 內任何地方（狀態、Resolution、延後原因、Action Plan、Knowledge Extracted）引用 review 項目都用這組編號。**不要寫 `#1`、`#2`**：GitHub 會把 `#數字` 自動連到同 repo 的 issue／PR，既連錯地方，也會在被連到的 issue／PR 留下 cross-reference。`#` 只留給真正的 issue／PR，例如「延後至 #960」。
+     - 若既有 comment 仍以純數字（`1.`、`2.`）編號，這次寫回時依所在章節一併轉成 C／I／S 編號，順序不變（Important 的第 3 項變成 `I3`），comment 內對它們的引用也一起改。
    - 更新 Summary 表格的計數
    - 更新 metadata 中的 `updated_at` 和 issues 計數
    - 寫入前用 shared helper 正規化 metadata：

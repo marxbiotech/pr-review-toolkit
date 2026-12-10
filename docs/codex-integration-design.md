@@ -267,7 +267,7 @@ Bootstrap comment 必須使用既有 marker：
 ### Important Issues
 
 <details>
-<summary><b>1. ⚠️ [Codex] Missing error propagation</b></summary>
+<summary><b>I1. ⚠️ [Codex] Missing error propagation</b></summary>
 
 **Source:** Codex  
 **File:** `src/foo.ts:42`
@@ -300,7 +300,7 @@ Bootstrap comment 必須使用既有 marker：
 Codex finding 一律標示來源：
 
 ```markdown
-<summary><b>N. ⚠️ [Codex] Issue title</b></summary>
+<summary><b><ID>. ⚠️ [Codex] Issue title</b></summary>
 
 **Source:** Codex
 ```
@@ -311,10 +311,12 @@ Claude 既有 issue 沒有 `[Claude]` prefix；新版 resolver 應明確約定�
 
 **Canonical taxonomy invariant.** All actionable Codex findings — those that
 require action before merge — MUST be inserted into the existing canonical
-sections (`### 🔴 Critical Issues`, `### 🟡 Important Issues`, `### 💡 Suggestions`)
-with sequential renumbering, and the corresponding `issues.{cat}.total` counter
-in metadata MUST be incremented. Parallel sections (e.g. `### 🟠 Codex Follow-up
-Notes`) are reserved for non-canonical content: validation confirmations,
+sections (`### 🔴 Critical Issues`, `### 🟡 Important Issues`, `### 💡 Suggestions`),
+appended at the end of the section with the next unused category ID (`C<n>`,
+`I<n>`, `S<n>`; existing IDs are never renumbered, and review items are never
+referenced as `#<n>`, which GitHub autolinks to an issue or PR), and the
+corresponding `issues.{cat}.total` counter in metadata MUST be incremented.
+Parallel sections (e.g. `### 🟠 Codex Follow-up Notes`) are reserved for non-canonical content: validation confirmations,
 environmental observations, and audit trails that do not change merge status.
 
 Rationale: the Summary table and `pr-review-resolver`'s default discovery flow

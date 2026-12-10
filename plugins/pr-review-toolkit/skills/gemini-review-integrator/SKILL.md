@@ -99,7 +99,7 @@ For each new Gemini suggestion, format as:
 
 ```markdown
 <details>
-<summary><b>N. ⚠️ [Gemini] Issue Title</b></summary>
+<summary><b><ID>. ⚠️ [Gemini] Issue Title</b></summary>
 
 **Source:** Gemini Code Assist
 **File:** `path/to/file.ts:line`
@@ -113,6 +113,8 @@ code here
 
 </details>
 ```
+
+Number each new Gemini item with the next unused ID in its target category (`C` Critical, `I` Important, `S` Suggestions), replacing `<ID>` above, and append it at the end of that section. Never renumber existing items: the Action Plan and later discussion refer to them by ID. If the comment still numbers items with bare `1.`, `2.`, convert every item to its prefixed ID in this write, keeping each section's order (the third Important item becomes `I3`), and update references to them in the comment. Never write `#N` for a review item: GitHub autolinks `#<number>` to that issue or PR in the repository and leaves a cross-reference there. Keep `#` for real issue and PR references.
 
 ### Step 6: Update PR Review Comment
 
