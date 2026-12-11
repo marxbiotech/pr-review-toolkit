@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [6.0.1] - 2026-12-11
+
 ### Changed
 
 - Review items in the canonical PR comment are numbered by category: Critical `C1`, `C2`…; Important `I1`, `I2`…; Suggestions `S1`, `S2`…. Previously items were numbered with bare `1.`, `2.` and the Suggestions table had a `#` column, which invited references such as `#2`; GitHub autolinks `#<number>` to the issue or PR with that number, linking the wrong place and leaving a cross-reference on it. The rules live in one file, `pr-review-and-document/references/review-item-ids.md`, shipped identically in every skill tree (Claude, Grok/Antigravity, Codex, Muse) and followed by `pr-review-and-document`, `gemini-review-integrator`, and `pr-review-resolver`. Every write, including retries after a CAS conflict, converts older comments by adding the section letter to the number each item already shows (`16.` → `I16`), rewrites only references that name their section, and numbers new items with the section's highest number plus one instead of renumbering. Items are never deleted; an item that moves to another section is marked ⏭️ `Moved to C3` and added there as a new item. Upgrade every producer together: an older writer still renumbers items with bare numbers.
@@ -216,7 +218,9 @@ This release is major due to:
   - `fetch-gemini-comments.sh`
 - Marketplace configuration for `marxbiotech/pr-review-toolkit`
 
-[Unreleased]: https://github.com/marxbiotech/pr-review-toolkit/compare/v5.0.0...HEAD
+[Unreleased]: https://github.com/marxbiotech/pr-review-toolkit/compare/v6.0.1...HEAD
+[6.0.1]: https://github.com/marxbiotech/pr-review-toolkit/compare/v6.0.0...v6.0.1
+[6.0.0]: https://github.com/marxbiotech/pr-review-toolkit/compare/v5.0.0...v6.0.0
 [5.0.0]: https://github.com/marxbiotech/pr-review-toolkit/compare/v4.0.0...v5.0.0
 [4.0.0]: https://github.com/marxbiotech/pr-review-toolkit/compare/v3.0.0-rc.1...v4.0.0
 [3.0.0-rc.1]: https://github.com/marxbiotech/pr-review-toolkit/compare/v2.0.2...v3.0.0-rc.1
