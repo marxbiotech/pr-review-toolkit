@@ -7,7 +7,7 @@
 ```
 Claude: 我找到了 3 個未解決的問題。讓我們逐一處理。
 
-**問題 1/3：Silent Cart Quantity Fetch Failure**
+**I1（1/3）：Silent Cart Quantity Fetch Failure**
 
 📍 位置：`apps/client/src/lib/context/cart-drawer-context.tsx:59-60`
 
@@ -41,11 +41,11 @@ Claude: 目標檔案：`cart-drawer-context.tsx`。沒有其他子任務正在�
 
 🔧 已啟動背景子任務修復此問題。
 
-✓ 已記錄。接下來看下一個問題（2/3）。
+✓ 已記錄。接下來看 I2（2/3）。
 
 ---
 
-**問題 2/3：Missing Error Boundary in Checkout**
+**I2（2/3）：Missing Error Boundary in Checkout**
 
 📍 位置：`apps/client/src/components/checkout/payment-form.tsx:120-135`
 ...
@@ -61,14 +61,14 @@ Claude:
 
 正在等待子任務完成...
 
-✅ 問題 1（Silent Cart Failure）— 修復完成
-✅ 問題 3（Unused Import）— 修復完成
+✅ I1（Silent Cart Failure）— 修復完成
+✅ S1（Unused Import）— 修復完成
 
 驗證修改範圍... 所有變更都在預期檔案內。
 
-| # | 問題 | 決策 | 狀態 |
-|---|------|------|------|
-| 1 | Silent Cart Failure | 修復 | ✅ Fixed |
-| 2 | Missing Error Boundary | 延後 | ⏭️ Deferred |
-| 3 | Unused Import | 修復 | ✅ Fixed |
+| ID | 問題 | 決策 | 狀態 |
+|----|------|------|------|
+| I1 | Silent Cart Failure | 修復 | ✅ Fixed |
+| I2 | Missing Error Boundary | 延後 | ⏭️ Deferred |
+| S1 | Unused Import | 修復 | ✅ Fixed |
 ```

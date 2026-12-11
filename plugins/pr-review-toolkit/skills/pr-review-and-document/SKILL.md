@@ -148,7 +148,7 @@ Before running the workflow, verify helper scripts are executable and `scripts/l
    - `Grok` when `review_sources.grok.last_reviewed_at != null`
    - `AGY` when `review_sources.agy.last_reviewed_at != null`
    (Step 8 sets `review_sources.agy.last_reviewed_at` in Antigravity or `review_sources.grok.last_reviewed_at` in Grok, so after this skill finishes the line will always include the active runtime source.)
-6. Append only new findings for the active runtime (`[AGY]` in Antigravity, `[Grok]` in Grok). Preserve existing `[Gemini]`, `[Codex]`, `[Grok]`, `[AGY]`, and untagged Claude issues. Treat untagged issues as Claude issues.
+6. Append only new findings for the active runtime (`[AGY]` in Antigravity, `[Grok]` in Grok). Number them as the Review Item IDs section below describes. Preserve existing `[Gemini]`, `[Codex]`, `[Grok]`, `[AGY]`, and untagged Claude issues. Treat untagged issues as Claude issues.
 7. Upgrade metadata to schema `1.1`. In append mode pipe the existing comment; in bootstrap mode pipe a minimal seed so the upgrade script can produce a complete 1.1 envelope:
 
    ```bash
@@ -240,7 +240,7 @@ Before running the workflow, verify helper scripts are executable and `scripts/l
 
     - `2`: local error; abort.
     - `3`: remote is newer. Re-fetch the canonical comment with `${PR_REVIEW_TOOLKIT_ROOT}/scripts/cache-sync.sh "$PR_NUMBER"`, then redo Steps 2-11 against the fresh content.
-    - `4`: CAS hash mismatch. Re-run Step 2 (`cache-read-comment.sh`) to refresh `$EXISTING_CONTENT`, re-run Step 3 to recapture and re-validate `EXPECTED_CONTENT_HASH`, re-merge new findings into the newer content, and retry once. If the retry also exits `4`, stop and report `CAS conflict: another writer holds the lock` with the current content hash.
+    - `4`: CAS hash mismatch. Re-run Step 2 (`cache-read-comment.sh`) to refresh `$EXISTING_CONTENT`, re-run Step 3 to recapture and re-validate `EXPECTED_CONTENT_HASH`, re-merge new findings into the newer content, re-run the review-item-ids steps on it (new items get new IDs), and retry once. If the retry also exits `4`, stop and report `CAS conflict: another writer holds the lock` with the current content hash.
 
 ## Bootstrap Mode
 
@@ -252,7 +252,7 @@ For Antigravity (`agy`) findings:
 
 ```markdown
 <details>
-<summary><b>N. ⚠️ [AGY] Issue title</b></summary>
+<summary><b><ID>. ⚠️ [AGY] Issue title</b></summary>
 
 **Source:** AGY
 **Agents:** code-reviewer, pr-test-analyzer
@@ -270,7 +270,7 @@ For Grok findings:
 
 ```markdown
 <details>
-<summary><b>N. ⚠️ [Grok] Issue title</b></summary>
+<summary><b><ID>. ⚠️ [Grok] Issue title</b></summary>
 
 **Source:** Grok
 **Agents:** code-reviewer, pr-test-analyzer
@@ -285,6 +285,10 @@ For Grok findings:
 ```
 
 Actionable findings must live in the canonical severity sections and be counted in the summary table. Use a `### 🟠 AGY Follow-up Notes` (or `### 🟠 Grok Follow-up Notes`) section only for non-canonical notes such as a failed subagent, validation observations, or duplicate-risk notes.
+
+## Review Item IDs
+
+Replace `<ID>` above with the item's review ID (`C1`, `I2`, `S3`), not its Finding ID, and never refer to an item as `#N`. Before every write, follow `${PR_REVIEW_TOOLKIT_ROOT}/skills/pr-review-and-document/references/review-item-ids.md`: it converts older comments that number items without a letter, and numbers new items.
 
 ## Output Contract
 

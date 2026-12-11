@@ -99,7 +99,7 @@ For each new Gemini suggestion, format as:
 
 ```markdown
 <details>
-<summary><b>N. ⚠️ [Gemini] Issue Title</b></summary>
+<summary><b><ID>. ⚠️ [Gemini] Issue Title</b></summary>
 
 **Source:** Gemini Code Assist
 **File:** `path/to/file.ts:line`
@@ -113,6 +113,8 @@ code here
 
 </details>
 ```
+
+`<ID>` is the item's review ID, assigned in Step 6 after the comment is read. Never refer to an item as `#N`.
 
 ### Step 6: Update PR Review Comment
 
@@ -139,7 +141,8 @@ code here
    ')
    ```
 4. Preserve `review_sources.claude`, `review_sources.codex`, `review_sources.grok`, `review_sources.agy`, `[Codex]` issues, `[Grok]` issues, `[AGY]` issues, and untagged Claude issues. Update `Reviewer Sources:` in fixed order `Claude, Gemini, Codex, Grok, AGY` to include `Gemini`.
-5. Replace the metadata block and write through `cache-write-comment.sh`:
+5. Follow `${PR_REVIEW_TOOLKIT_ROOT}/skills/pr-review-and-document/references/review-item-ids.md` on `$EXISTING_CONTENT`: convert old numbers first, then append each Step 5 item at the end of its section (Step 4 category) with the next ID, and update the summary counts. If the write below exits `4`, re-read the comment, re-run this step on it (new items get new IDs), and retry once.
+6. Replace the metadata block and write through `cache-write-comment.sh`:
    ```bash
    METADATA_FILE=$(mktemp)
    trap 'rm -f "$METADATA_FILE"' EXIT

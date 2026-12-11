@@ -69,6 +69,8 @@ REVIEW_CONTENT=$(${CLAUDE_PLUGIN_ROOT}/scripts/cache-read-comment.sh "$PR_NUMBER
 - `[AGY]` = Antigravity (`agy`) review pass 產生的 issue
 - 無來源 prefix 的 issue 視為 Claude issue（相容既有 comment）
 
+**項目編號：** 讀取 comment 時就照 `${CLAUDE_PLUGIN_ROOT}/skills/pr-review-and-document/references/review-item-ids.md` 換算編號（例如舊的 Important `16.` 即 `I16`），討論與寫回都用同一組 ID。Action Plan 中開頭是 ID 的行就是該項目，不重複處理；沒有 ID 的行以文字呈現，不自創編號。
+
 ### 步驟 3：逐一處理每個項目（最重要！）
 
 **關鍵要求：一次討論一個項目，但修復以背景子任務並行執行，不阻塞討論流程。**
@@ -78,6 +80,7 @@ REVIEW_CONTENT=$(${CLAUDE_PLUGIN_ROOT}/scripts/cache-read-comment.sh "$PR_NUMBER
 #### 3.1 清楚呈現問題
 
 用繁體中文向使用者說明：
+- 以項目編號開頭（例如「**I2（2/5）：Missing Error Boundary**」，2/5 是本次處理進度），不要寫成 `#2`
 - 引用 review 中的問題描述
 - 顯示 file:line 參考位置
 - 解釋問題及其影響
@@ -179,11 +182,11 @@ REVIEW_CONTENT=$(${CLAUDE_PLUGIN_ROOT}/scripts/cache-read-comment.sh "$PR_NUMBER
 
 4. **呈現最終結果表格：**
    ```
-   | # | 問題 | 決策 | 狀態 |
-   |---|------|------|------|
-   | 1 | Silent Cart Failure | 修復 | ✅ Fixed |
-   | 2 | Missing Error Boundary | 延後 | ⏭️ Deferred |
-   | 3 | Unused Import | N/A | ⏭️ N/A |
+   | ID | 問題 | 決策 | 狀態 |
+   |----|------|------|------|
+   | I1 | Silent Cart Failure | 修復 | ✅ Fixed |
+   | I2 | Missing Error Boundary | 延後 | ⏭️ Deferred |
+   | S1 | Unused Import | N/A | ⏭️ N/A |
    ```
 
 ### 步驟 4：更新 Review Comment
@@ -201,6 +204,7 @@ REVIEW_CONTENT=$(${CLAUDE_PLUGIN_ROOT}/scripts/cache-read-comment.sh "$PR_NUMBER
 
 1. 準備更新後的內容：
    - 更新各項目的狀態指標
+   - 寫回前照 `${CLAUDE_PLUGIN_ROOT}/skills/pr-review-and-document/references/review-item-ids.md` 處理項目編號；除了狀態與修復說明，這是唯一可以改動既有項目文字的地方。comment 內引用項目一律用 ID，**不要寫 `#1`、`#2`**（GitHub 會把 `#數字` 連到同 repo 的 issue/PR，並在那裡留下 cross-reference）
    - 更新 Summary 表格的計數
    - 更新 metadata 中的 `updated_at` 和 issues 計數
    - 寫入前用 shared helper 正規化 metadata：
@@ -246,7 +250,7 @@ Exit codes：
 - `0` = 成功（本地快取 + GitHub 都已更新）
 - `1` = GitHub 同步失敗（本地快取是最新的，可用 `/push-review-cache` 重試）
 - `2` = 本地錯誤（如找不到 PR、內容為空）
-- `4` = cache hash mismatch，代表其他 tool 已更新 comment；重新讀取最新 comment，合併 resolver 狀態更新後重試一次
+- `4` = cache hash mismatch，代表其他 tool 已更新 comment；重新讀取最新 comment，合併 resolver 狀態更新並重新套用項目編號步驟後重試一次
 
 3. 若同步失敗，通知使用者：
    - 本地快取已安全保存（`.pr-review-cache/pr-${PR_NUMBER}.json`）

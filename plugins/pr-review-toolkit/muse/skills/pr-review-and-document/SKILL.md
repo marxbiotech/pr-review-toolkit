@@ -146,7 +146,7 @@ Before running the workflow, verify helper scripts are executable and `scripts/l
    - `### 🎯 Action Plan`
 
    Below the `## 🤖 PR Review` heading, render a `**Reviewer Sources:**` line in fixed order `Claude, Gemini, Codex, Grok, AGY, Muse`. Include a source only if it has participated: `Claude` when `review_sources.claude.last_reviewed_at != null`, `Gemini` when `review_sources.gemini.last_integrated_at != null` or `review_sources.gemini.consumed_comment_ids` is non-empty, `Codex` when `review_sources.codex.last_reviewed_at != null`, `Grok` when `review_sources.grok.last_reviewed_at != null`, `AGY` when `review_sources.agy.last_reviewed_at != null`, `Muse` when `review_sources.muse.last_reviewed_at != null`. (Step 8 sets `review_sources.muse.last_reviewed_at`, so after this skill finishes the line will always include `Muse`.)
-6. Append only new Muse findings. Preserve existing `[Gemini]`, `[Codex]`, `[Grok]`, `[AGY]`, `[Muse]`, and untagged Claude issues. Treat untagged issues as Claude issues.
+6. Append only new Muse findings. Number them as the Review Item IDs section below describes. Preserve existing `[Gemini]`, `[Codex]`, `[Grok]`, `[AGY]`, `[Muse]`, and untagged Claude issues. Treat untagged issues as Claude issues.
 7. Upgrade metadata to schema `1.1`. In append mode pipe the existing comment; in bootstrap mode pipe a minimal seed so the upgrade script can produce a complete 1.1 envelope:
 
    ```bash
@@ -233,7 +233,7 @@ Before running the workflow, verify helper scripts are executable and `scripts/l
 
     - `2`: local error; abort.
     - `3`: remote is newer. Re-fetch the canonical comment with `${PR_REVIEW_TOOLKIT_ROOT}/scripts/cache-sync.sh "$PR_NUMBER"` (it already does a force-refresh internally), then redo Steps 2-11 against the fresh content.
-    - `4`: CAS hash mismatch. Re-run Step 2 (`cache-read-comment.sh`) to refresh `$EXISTING_CONTENT`, re-run Step 3 to recapture and re-validate `EXPECTED_CONTENT_HASH`, re-merge new Muse findings into the newer content, and retry once. If the retry also exits `4`, stop and report `CAS conflict: another writer holds the lock` with the current content hash.
+    - `4`: CAS hash mismatch. Re-run Step 2 (`cache-read-comment.sh`) to refresh `$EXISTING_CONTENT`, re-run Step 3 to recapture and re-validate `EXPECTED_CONTENT_HASH`, re-merge new Muse findings into the newer content, re-run the review-item-ids steps on it (new items get new IDs), and retry once. If the retry also exits `4`, stop and report `CAS conflict: another writer holds the lock` with the current content hash.
 
 ## Bootstrap Mode
 
@@ -245,7 +245,7 @@ Use this details format for Muse findings:
 
 ```markdown
 <details>
-<summary><b>N. ⚠️ [Muse] Issue title</b></summary>
+<summary><b><ID>. ⚠️ [Muse] Issue title</b></summary>
 
 **Source:** Muse
 **Agents:** code-reviewer, pr-test-analyzer
@@ -260,6 +260,10 @@ Use this details format for Muse findings:
 ```
 
 Actionable findings must live in the canonical severity sections and be counted in the summary table. Use a `### 🟠 Muse Follow-up Notes` section only for non-canonical notes such as a failed subagent, validation observations, or duplicate-risk notes.
+
+## Review Item IDs
+
+Replace `<ID>` above with the item's review ID (`C1`, `I2`, `S3`), not its Finding ID, and never refer to an item as `#N`. Before every write, follow `${PR_REVIEW_TOOLKIT_ROOT}/muse/skills/pr-review-and-document/references/review-item-ids.md`: it converts older comments that number items without a letter, and numbers new items.
 
 ## Output Contract
 

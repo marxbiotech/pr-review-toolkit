@@ -954,6 +954,55 @@ jobs:
         # regex word boundaries, stderr handling, exclusions).
         run: bash scripts/check-pr-round-identifiers.sh
 
+      - name: Lock review item IDs in comment skills
+        # The canonical review comment numbers items C1/I1/S1, defined once in
+        # skills/pr-review-and-document/references/review-item-ids.md. Bare
+        # numbers invite `#N` references, which GitHub autolinks to unrelated
+        # issues and PRs. This lock keeps every skill tree on one identical copy
+        # of the rules, keeps each comment-writing skill pointing at it, and
+        # keeps bare-number templates from coming back.
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          canonical="skills/pr-review-and-document/references/review-item-ids.md"
+          trees=(skills plugins/pr-review-toolkit/skills plugins/pr-review-toolkit/codex/skills plugins/pr-review-toolkit/muse/skills)
+          fail=0
+          for tree in "${trees[@]}"; do
+            copy="$tree/pr-review-and-document/references/review-item-ids.md"
+            if ! cmp -s "$canonical" "$copy"; then
+              echo "::error::$copy is missing or differs from $canonical; copy the canonical file."
+              fail=1
+            fi
+            for skill in pr-review-and-document gemini-review-integrator pr-review-resolver; do
+              f="$tree/$skill/SKILL.md"
+              set +e
+              grep -q 'review-item-ids\.md' "$f"
+              rc=$?
+              set -e
+              case "$rc" in
+                0) ;;
+                1) echo "::error::$f does not point to review-item-ids.md"; fail=1 ;;
+                *) echo "::error::grep failed reading $f (rc=$rc)"; exit "$rc" ;;
+              esac
+            done
+            files=("$tree"/*/SKILL.md "$tree"/*/references/*.md)
+            if [ "${#files[@]}" -eq 0 ]; then
+              echo "::error::No skill markdown under $tree; has the tree moved?"
+              exit 1
+            fi
+            set +e
+            hits=$(grep -nE '<summary><b>(#?[0-9]+|#?N)[.:)]|^[[:space:]]*\|[[:space:]]*#[[:space:]]*\|' "${files[@]}")
+            rc=$?
+            set -e
+            case "$rc" in
+              0) echo "::error::Bare-number item numbering under $tree (use C1/I1/S1 or <ID>):"; printf '%s\n' "$hits"; fail=1 ;;
+              1) ;;
+              *) echo "::error::grep failed under $tree (rc=$rc)"; exit "$rc" ;;
+            esac
+          done
+          [ "$fail" -eq 0 ] || exit 1
+          echo "✅ Review item ID rules are shared and bare-number templates are absent in ${#trees[@]} skill trees"
+
       - name: Run shell test suites
         run: |
           set -euo pipefail

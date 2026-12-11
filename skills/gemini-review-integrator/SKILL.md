@@ -78,7 +78,7 @@ For each new Gemini suggestion, format as:
 
 ```markdown
 <details>
-<summary><b>N. ⚠️ [Gemini] Issue Title</b></summary>
+<summary><b><ID>. ⚠️ [Gemini] Issue Title</b></summary>
 
 **Source:** Gemini Code Assist
 **File:** `path/to/file.ts:line`
@@ -94,6 +94,7 @@ code here
 ```
 
 Key formatting rules:
+- `<ID>` is the item's review ID (`C`, `I`, or `S` plus a number), assigned in Step 6. Never refer to an item as `#N`.
 - Prefix title with `[Gemini]` to identify source
 - Use `⚠️` status indicator (pending review)
 - Include `**Source:** Gemini Code Assist` line
@@ -145,8 +146,7 @@ Key formatting rules:
    - Preserve `review_sources.codex`, `review_sources.claude`, `review_sources.grok`, `review_sources.agy`, `[Codex]` issues, `[Grok]` issues, `[AGY]` issues, and untagged Claude issues
    - Increment issue counts in `issues` object
    - Update `updated_at` timestamp
-4. Insert new Gemini issues into appropriate sections (Critical, Important, Suggestions)
-5. Renumber existing issues to accommodate new entries
+4. Follow `${CLAUDE_PLUGIN_ROOT}/skills/pr-review-and-document/references/review-item-ids.md`: convert old numbers first, then append each new Gemini issue at the end of its section (Critical, Important, Suggestions) with the next ID
 
 Pipe updated content to `cache-write-comment.sh` via `--stdin`:
 
@@ -161,7 +161,7 @@ fi
 ```
 
 This updates local cache and syncs to GitHub in one step, without temp files.
-If the script exits `4`, another tool updated the cache; re-read the latest comment, merge only the new Gemini integrations, and retry once.
+If the script exits `4`, another tool updated the cache; re-read the latest comment, merge only the new Gemini integrations, re-run the review-item-ids steps on it (new items get new IDs), and retry once.
 
 ### Step 7: Report Integration Results
 
@@ -251,7 +251,7 @@ Initial status for all Gemini integrations is `⚠️` (pending review).
 ### 🟡 Important Issues
 
 <details>
-<summary><b>1. ✅ Some Claude-found issue</b></summary>
+<summary><b>I1. ✅ Some Claude-found issue</b></summary>
 ...
 </details>
 ```
@@ -261,12 +261,12 @@ Initial status for all Gemini integrations is `⚠️` (pending review).
 ### 🟡 Important Issues
 
 <details>
-<summary><b>1. ✅ Some Claude-found issue</b></summary>
+<summary><b>I1. ✅ Some Claude-found issue</b></summary>
 ...
 </details>
 
 <details>
-<summary><b>2. ⚠️ [Gemini] Suppress stderr hides errors</b></summary>
+<summary><b>I2. ⚠️ [Gemini] Suppress stderr hides errors</b></summary>
 
 **Source:** Gemini Code Assist
 **File:** `.claude/skills/pr-review-and-document/scripts/find-review-comment.sh:19`
@@ -293,6 +293,7 @@ Before completing integration:
 - [ ] New comments categorized correctly
 - [ ] Metadata updated with integrated IDs
 - [ ] Issue counts updated accurately
+- [ ] Review item IDs follow `review-item-ids.md`; no item referenced as `#N`
 - [ ] Comment posted successfully
 
 ## Error Handling

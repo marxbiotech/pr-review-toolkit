@@ -90,10 +90,10 @@ Before beginning the interactive loop, read `references/interaction-example.md`.
    ```
 
    Unit-tested in `tests/extract-content-hash-test.sh`.
-4. Parse unresolved items from the review content.
+4. Parse unresolved items from the review content. Read `${PR_REVIEW_TOOLKIT_ROOT}/codex/skills/pr-review-and-document/references/review-item-ids.md` and apply its "Reading the comment" rules, so the IDs you show are the IDs you will write.
 5. For each unresolved issue, one at a time:
    - Present the issue in Traditional Chinese.
-   - Show source (`Claude`, `Gemini`, `Codex`, `Grok`, or `AGY`), title, file references, problem, and fix suggestion.
+   - Show the item ID, source (`Claude`, `Gemini`, `Codex`, `Grok`, or `AGY`), title, file references, problem, and fix suggestion. Never call an item `#N`.
    - Read the referenced source files and verify whether the issue still exists.
    - Explain available options in Traditional Chinese.
    - Ask the user to choose: Fix, Deferred, N/A, or Skip for now.
@@ -170,7 +170,7 @@ Before beginning the interactive loop, read `references/interaction-example.md`.
 
 10. Update the canonical review comment:
     - Preserve all existing Claude, Gemini, Codex, Grok, and AGY issue sections.
-    - Preserve all issue text except the specific status/fix summary for resolved items.
+    - Preserve all issue text except the specific status/fix summary for resolved items and the review-item-ids steps.
     - Treat untagged issues as Claude issues.
     - Keep `review_round` unchanged.
     - Update status indicators, summary counts, `updated_at`, and metadata `last_writer`.
@@ -223,7 +223,7 @@ Before beginning the interactive loop, read `references/interaction-example.md`.
 
     - `2`: local error; abort.
     - `3`: remote is newer; re-fetch with `${PR_REVIEW_TOOLKIT_ROOT}/scripts/cache-sync.sh "$PR_NUMBER"` (it does a force-refresh internally), then redo Steps 2-10 against the fresh content.
-    - `4`: CAS hash mismatch. Re-run Step 2 (`cache-read-comment.sh`) to refresh `$REVIEW_CONTENT`, re-run Step 3 to recapture and re-validate `EXPECTED_CONTENT_HASH`, re-apply only this resolver session's status updates to the newer content, and retry once. If the retry also exits `4`, report `CAS conflict: another writer holds the lock` and stop.
+    - `4`: CAS hash mismatch. Re-run Step 2 (`cache-read-comment.sh`) to refresh `$REVIEW_CONTENT`, re-run Step 3 to recapture and re-validate `EXPECTED_CONTENT_HASH`, re-apply only this resolver session's status updates (matched by title, source, and file) to the newer content, re-run the review-item-ids steps, and retry once. If the retry also exits `4`, report `CAS conflict: another writer holds the lock` and stop.
 12. Consider whether resolved decisions should update durable project guidance such as `AGENTS.md`, `CLAUDE.md`, or docs. Ask the user before making guidance changes.
 
 ## Unresolved Item Detection
@@ -255,7 +255,7 @@ Source rules:
 For each issue, use this shape in Traditional Chinese:
 
 ```text
-問題 X/Y：<title>
+<ID>（X/Y）：<title>
 
 來源：Codex / Gemini / Claude / Grok / AGY
 位置：path/to/file.ts:42
@@ -288,6 +288,7 @@ The resolver remains responsible for the user-facing discussion, conflict coordi
 - Keep existing `review_round` unchanged.
 - Update summary counters so totals/fixed/remaining match canonical sections.
 - Add a concise resolver note only when it clarifies a user decision or validation result.
+- Follow `${PR_REVIEW_TOOLKIT_ROOT}/codex/skills/pr-review-and-document/references/review-item-ids.md` before writing. Refer to items by ID, never as `#N`.
 
 ## Output Contract
 

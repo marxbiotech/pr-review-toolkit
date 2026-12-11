@@ -99,7 +99,7 @@ Every skill under `plugins/pr-review-toolkit/skills/` resolves `PR_REVIEW_TOOLKI
 
 Antigravity (`agy`) is a first-class review source in schema `1.1`:
 
-- **Issue Title Prefix**: `[AGY]` (e.g. `<summary><b>1. ⚠️ [AGY] Issue title</b></summary>`)
+- **Issue Title Prefix**: `[AGY]` (e.g. `<summary><b>I1. ⚠️ [AGY] Issue title</b></summary>`; `C`/`I`/`S` category IDs, never `#N`)
 - **Source Line**: `**Source:** AGY`
 - **Finding ID Grammar**: `agy:<file>:<symbol-or-nearest-heading>:<diagnostic-kind>:<snippet-hash>`
 - **Reviewer Sources Line**: Rendered in fixed order `Claude, Gemini, Codex, Grok, AGY`
