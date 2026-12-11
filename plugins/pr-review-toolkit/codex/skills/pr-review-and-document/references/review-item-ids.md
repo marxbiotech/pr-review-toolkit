@@ -16,6 +16,8 @@ Each item in the comment has an ID: its section's letter plus a number.
 - Refer to items by ID everywhere in the comment and when talking to the user. Never write `#2` for an item: GitHub links `#<number>` to the issue or PR with that number and leaves a cross-reference on it. Use `#` only for real issues and PRs, such as `deferred to #960`.
 - In the Action Plan, give each item its own line that starts with its ID (`- [ ] I2: …`). A line without an ID is a plain task, not a review item.
 - An ID never changes once posted, and a number is never reused.
+- Never delete an item, or the next new item could reuse its number: mark it ⏭️ with the reason instead.
+- To move an item to another section, mark the old one ⏭️ `Moved to C3` and add it to the new section as a new item.
 - Keep IDs out of code comments and commit messages: they mean nothing once the PR is merged.
 
 ## Before every write
